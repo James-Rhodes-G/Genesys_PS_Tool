@@ -162,13 +162,13 @@ Recordings are downloaded server-side via `POST /api/genesys/prompts/export-pack
 
 | Tool | Description |
 | --- | --- |
-| Conversation Data | Conversation JSON in a collapsible tree (root expanded; nested sections fold); Expand all / Collapse all |
+| Conversation Data | Conversation JSON in a collapsible tree (root expanded; nested sections fold); Expand all / Collapse all; **Copy all** (pretty-printed JSON) |
 | Attributes | Conversation and participant attributes table (click column headers to sort; CSV matches sort order) |
 | Flow Execution | Query flow instances by conversation ID, then open in Genesys or the PS Tool Architect Execution Timeline Viewer |
 | Interaction Details | Takes you to the Genesys UI interaction details page |
 | Intent Health | selector driven intent health for selected flow |
 | Utterances | selector driven utterances for selected flow |
-| **Chat Agent Tester** | List Web Messenger deployments or agentic virtual agents, run live digital chat in-page, and inspect a message trace (WebSocket/API frames). Guest JWT is fetched via `POST /api/genesys/webmessaging/deployment-token` (avoids browser CORS); the deployment must still allow your PS Tool origin (e.g. `http://localhost:3000`) for the WebSocket. **Conversation automation** runs a multi-line script (one customer utterance per line; optional `utterance | expected` for substring or regex checks) and reports per-step pass/fail |
+| **Chat Agent Tester** | List Web Messenger deployments or agentic virtual agents, run live digital chat in-page, and inspect a message trace (WebSocket/API frames) with per-frame **Copy** and trace **Copy all**. Guest JWT is fetched via `POST /api/genesys/webmessaging/deployment-token` (avoids browser CORS); the deployment must still allow your PS Tool origin (e.g. `http://localhost:3000`) for the WebSocket. **Conversation automation** runs a multi-line script (one customer utterance per line; optional `utterance | expected` for substring or regex checks) and reports per-step pass/fail |
 
 ### Audit Log
 
@@ -265,10 +265,10 @@ Adds a card-based execution timeline on top of the existing Flow Execution looku
 
 | Tool | Description |
 | --- | --- |
-| User Notifications | Subscribe to user-scoped notification topics |
-| Queue Notifications | Subscribe to queue-scoped topics |
-| Outbound Notifications | Subscribe to outbound/settings topics |
-| Parsed Messages | In-app panel for parsed WSS notification payloads |
+| User Notifications | Subscribe to user-scoped notification topics; live WSS log with **Copy all** |
+| Queue Notifications | Subscribe to queue-scoped topics; live WSS log with **Copy all** |
+| Outbound Notifications | Subscribe to outbound/settings topics; live WSS log with **Copy all** |
+| Parsed Messages | In-app panel for parsed WSS notification payloads; per-message **Copy** (payload JSON) and **Copy all** (visible messages; respects **Hide raw messages**) |
 | Create Master Admin | Guarded master admin role creation |
 
 ### Organization Dashboard
@@ -344,6 +344,8 @@ public/js/
   chat-agent-response-eval.js Expected-response matching (contains / regex)
   chat-agent-*.js          Message trace store, parser, registration, Web Messenger clients
   notification-*.js      Notification subscription and parsing
+  copy-clipboard.js      Shared clipboard helpers (copy + **Copied** feedback; parity with Embedded Framework)
+  message-cards.js       Parsed/trace message cards (JSON tree + per-card **Copy**)
 ```
 
 **Design principles**
@@ -438,6 +440,7 @@ Priority Updater decrements priority by 1 for each selected interaction starting
 
 | Date | Change |
 | --- | --- |
+| 2026-12-02 | **Notification & JSON copy** — Shared `copy-clipboard.js` and `copy-buttons.css` (Embedded Framework parity): WSS stream **Copy all** on subscription pages, **Copy all** on Conversation Data JSON, per-card and bulk copy on Parsed Messages and Chat Agent trace |
 | 2026-11-19 | **0.2.1 — Extension Org dashboard launch** — Side panel **Open Dashboard** in Org Info (`genesys-dashboard`); bump server and extension versions together when deploying |
 | 2026-11-18 | **Exports nav + automation** — Collapsible Exports nav sections mirroring registry categories; Documentation export checkboxes grouped the same way; catalog export nav buttons wired in the main app; Chat Agent Tester conversation automation split into `chat-agent-automation-runner.js`, `chat-agent-transcript.js`, and `chat-agent-response-eval.js` |
 | 2026-11-13 | **0.2.0 — Export enhancements** — Registry-backed catalog exports (divisions, wrap-up codes, locations, teams, sites, campaigns); **Documentation export** ZIP (`POST /api/genesys/exports/batch-package`); `catalog-export` / `export-batch` jobs; data-table export ZIP helpers; ACES/GC Helper displacement roadmap ([`docs/displacement-aces-gc-helper.md`](docs/displacement-aces-gc-helper.md)); extension launch targets for documentation and data-table export |

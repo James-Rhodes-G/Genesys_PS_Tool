@@ -105,8 +105,8 @@ This matrix maps the extension actions in the legacy Genesys Cloud Chrome extens
 - Exports: users, user roles, user skills, phones, roles, queues, queue members, skills, groups, group users, prompts, **data tables**.
 - Bulk actions: skill assign, role assign, auto answer, password reset, user logoff, bulk disconnect, **priority updater**, phone build, **phone mover**, **phone remover**, **phone site migrator**, load schedules, create master admin.
 - **Organization Dashboard**: snapshot, inventory, health checks, organization limits, telephony metrics, session activity.
-- Quick actions: user/queue/outbound notification subscriptions, parsed messages panel.
-- Interaction data: conversation JSON, attributes, flow execution, interaction details, call spoof, intent health, bot utterances, audit log viewer.
+- Quick actions: user/queue/outbound notification subscriptions (WSS **Copy all**), parsed messages panel (per-message **Copy** + **Copy all**).
+- Interaction data: conversation JSON (**Copy all**), attributes, flow execution, interaction details, call spoof, intent health, bot utterances, audit log viewer; Chat Agent trace copy controls.
 - Shared UX: confirmation modal, in-place bulk selection, CSV export, progress reporting, session resource caching.
 
 **Next**
