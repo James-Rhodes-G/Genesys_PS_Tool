@@ -282,6 +282,7 @@ const layout = ({ title, body, updatedAt, regions = [], vaultLaunch = false }) =
   <link rel="stylesheet" href="/css/genesys-nav-tokens.css" />
   <link rel="stylesheet" href="/css/app-global-nav.css" />
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/css/copy-buttons.css" />
   <link rel="stylesheet" href="/css/notification-message-parser.css" />
   <link rel="stylesheet" href="/css/dashboard.css" />
   <link rel="stylesheet" href="/css/mock-api.css" />

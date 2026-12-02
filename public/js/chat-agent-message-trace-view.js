@@ -1,3 +1,4 @@
+import { bindCopyButton } from "./copy-clipboard.js";
 import { setAllJsonTreeExpanded } from "./json-tree.js";
 import { renderMessageList } from "./message-cards.js";
 import { formatParserTimestamp } from "./notification-message-parser.js";
@@ -49,6 +50,7 @@ const renderChatAgentTracePanel = ({ resultId = "" } = {}) => {
       <button type="button" class="secondary notification-parser-action" data-trace-action="collapse-json" data-result-id="${escapeHtml(
         resultId
       )}">Collapse All JSON</button>
+      <button id="${escapeHtml(id("copyAllBtn"))}" type="button" class="btn-copy-all secondary">Copy all</button>
       <button type="button" class="danger notification-parser-action" data-trace-action="clear" data-result-id="${escapeHtml(
         resultId
       )}">Clear trace</button>
@@ -73,11 +75,13 @@ const mountChatAgentTraceView = (resultId = "", { onClear } = {}) => {
   }
 
   let hideControlFrames = localStorage.getItem(HIDE_CONTROL_KEY) !== "0";
+  let lastExported = null;
   if (hideControlFilterEl) {
     hideControlFilterEl.checked = hideControlFrames;
   }
 
   const renderExport = (exported) => {
+    lastExported = exported || { messages: [] };
     const messages = Array.isArray(exported?.messages) ? exported.messages : [];
     const visible = getVisibleTraceMessages(messages, hideControlFrames);
     traceCountEl.textContent =
@@ -101,6 +105,18 @@ const mountChatAgentTraceView = (resultId = "", { onClear } = {}) => {
     localStorage.setItem(HIDE_CONTROL_KEY, hideControlFrames ? "1" : "0");
     refresh();
   });
+
+  const copyAllBtn = document.getElementById(id("copyAllBtn"));
+  if (copyAllBtn) {
+    bindCopyButton(copyAllBtn, () => {
+      const messages = Array.isArray(lastExported?.messages) ? lastExported.messages : [];
+      const visible = getVisibleTraceMessages(messages, hideControlFrames);
+      if (!visible.length) {
+        return "";
+      }
+      return JSON.stringify(visible, null, 2);
+    });
+  }
 
   document.querySelectorAll(`[data-trace-action][data-result-id="${resultId}"]`).forEach((button) => {
     button.addEventListener("click", () => {

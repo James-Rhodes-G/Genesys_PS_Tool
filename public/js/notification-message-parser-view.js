@@ -1,3 +1,4 @@
+import { bindCopyButton } from "./copy-clipboard.js";
 import { setAllJsonTreeExpanded } from "./json-tree.js";
 import { getVisibleMessages, renderMessageList } from "./message-cards.js";
 import {
@@ -43,6 +44,9 @@ const renderNotificationMessageParserPanel = ({ resultId = "" } = {}) => {
         <button id="${escapeHtml(id("collapseJsonBtn"))}" type="button" class="secondary notification-parser-action" data-parser-action="collapse-json" data-result-id="${escapeHtml(
           resultId
         )}">Collapse All JSON</button>
+        <button id="${escapeHtml(id("copyAllBtn"))}" type="button" class="btn-copy-all secondary" data-parser-copy-all="1" data-result-id="${escapeHtml(
+          resultId
+        )}">Copy all</button>
         <button id="${escapeHtml(id("clearImportBtn"))}" type="button" class="danger notification-parser-action" data-parser-action="clear" data-result-id="${escapeHtml(
           resultId
         )}">Clear Import</button>
@@ -149,6 +153,20 @@ const mountNotificationMessageParserView = (resultId = "") => {
       refresh();
     }
   };
+
+  const copyAllJsonText = () => {
+    const messages = Array.isArray(exportedData?.messages) ? exportedData.messages : [];
+    const visibleMessages = getVisibleMessages(messages, hideRawMessages);
+    if (!visibleMessages.length) {
+      return "";
+    }
+    return JSON.stringify(visibleMessages, null, 2);
+  };
+
+  const copyAllBtn = document.getElementById(id("copyAllBtn"));
+  if (copyAllBtn) {
+    bindCopyButton(copyAllBtn, copyAllJsonText);
+  }
 
   if (hideRawFilterEl) {
     hideRawFilterEl.checked = hideRawMessages;

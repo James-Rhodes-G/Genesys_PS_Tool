@@ -1255,8 +1255,7 @@ pre {
   align-self: stretch;
 }
 
-.user-notifications-output__header {
-  margin: 0 0 0.5rem;
+.user-notifications-output .output-header-row .user-notifications-output__header {
   font-size: 1rem;
   font-weight: 700;
 }

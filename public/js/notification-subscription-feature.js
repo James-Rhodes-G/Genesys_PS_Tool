@@ -16,6 +16,7 @@ import {
   NOTIFICATION_PAGE_GROUPS,
   resolveEntityTopics,
 } from "./notification-topics.js";
+import { bindCopyButton } from "./copy-clipboard.js";
 import { createNotificationSubscriptionManager, SUBSCRIPTION_DENIED_GUIDANCE, summarizeSubscriptionFailures } from "./notification-subscription.js";
 
 const escapeHtml = (value) =>
@@ -125,8 +126,22 @@ const createNotificationSubscriptionFeature = ({
 }) => {
   const group = NOTIFICATION_PAGE_GROUPS[pageGroup];
 
+  const wireStreamCopyButton = (resultId) => {
+    const panel = getPanelRoot(resultId);
+    const button = panel?.querySelector(`.${classPrefix}-copy-stream`);
+    const textarea = panel?.querySelector(`.${classPrefix}-stream`);
+
+    if (!(button instanceof HTMLButtonElement) || button.dataset.copyBound === "1") {
+      return;
+    }
+
+    button.dataset.copyBound = "1";
+    bindCopyButton(button, () => (textarea instanceof HTMLTextAreaElement ? textarea.value : ""));
+  };
+
   const refreshView = (resultId) => {
     rerenderExportSection(resultId);
+    wireStreamCopyButton(resultId);
   };
 
   const getPanelRoot = (resultId) => document.getElementById(resultId)?.querySelector(`.${classPrefix}-panel`) || null;
@@ -518,7 +533,12 @@ const createNotificationSubscriptionFeature = ({
       </div>
       <div class="${classPrefix}-subscription-results">${renderSubscriptionResults(exportMeta)}</div>
       <div class="user-notifications-output ${classPrefix}-output">
-        <h3 class="user-notifications-output__header">WSS Stream Output</h3>
+        <div class="output-header-row">
+          <h3 class="user-notifications-output__header">WSS Stream Output</h3>
+          <button type="button" class="btn-copy-all secondary ${classPrefix}-copy-stream" data-result-id="${escapeHtml(
+            resultId
+          )}">Copy all</button>
+        </div>
         <textarea id="${escapeHtml(resultId)}-${classPrefix}-stream" class="user-notifications-stream ${classPrefix}-stream" rows="22" readonly>${escapeHtml(
           exportMeta.streamOutput || ""
         )}</textarea>
@@ -758,6 +778,7 @@ const createNotificationSubscriptionFeature = ({
 
       state.exportData[resultId] = exportMeta;
       finishExportResult(resultId, exportMeta.title, exportMeta.status, "", exportMeta);
+      wireStreamCopyButton(resultId);
 
       const credentials = requireCredentials(requireCredentialsLabel || title);
       if (credentials) {
