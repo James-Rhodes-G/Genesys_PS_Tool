@@ -1,3 +1,4 @@
+import { bindCopyButton } from "./copy-clipboard.js";
 import { renderJsonTree } from "./json-tree.js";
 import { formatParserTimestamp, getNotificationMessageLabel } from "./notification-message-parser.js";
 
@@ -81,6 +82,20 @@ const renderMessageCard = (message, index, options = {}) => {
     (message.topicName || message.origin
       ? `<span class="message-card__origin">${escapeHtml(message.topicName || message.origin)}</span>`
       : "");
+
+  const copyBtn = document.createElement("button");
+  copyBtn.type = "button";
+  copyBtn.className = "btn-copy-json message-card__copy";
+  copyBtn.textContent = "Copy";
+  copyBtn.setAttribute("aria-label", "Copy message payload");
+  bindCopyButton(copyBtn, () => {
+    try {
+      return JSON.stringify(message.data, null, 2);
+    } catch {
+      return String(message.data ?? "");
+    }
+  });
+  summary.appendChild(copyBtn);
 
   const body = document.createElement("div");
   body.className = "message-card__body";

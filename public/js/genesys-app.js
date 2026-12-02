@@ -188,6 +188,7 @@ import { wireColumnEditorDragDrop } from "./column-editor-dnd.js";
 import {
   handleConversationJsonToolbarClick,
   renderConversationJsonPanelHtml,
+  wireConversationJsonCopyButton,
 } from "./conversation-json-view.js";
 import { getValuesForPath } from "./export-column-values.js";
 import {
@@ -3907,6 +3908,7 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
             `Loaded ${request.conversationId}`,
             renderConversationJsonPanelHtml(conversation, { resultId: loadingResultId, escapeHtml })
           );
+          wireConversationJsonCopyButton(document.getElementById(loadingResultId));
         } catch (error) {
           finishExportResult(
             loadingResultId,
@@ -3918,6 +3920,7 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
               escapeHtml,
             })
           );
+          wireConversationJsonCopyButton(document.getElementById(loadingResultId));
         }
       });
     }
