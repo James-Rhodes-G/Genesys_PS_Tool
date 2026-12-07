@@ -122,7 +122,7 @@ Clears session-scoped vault credentials **and** session export/cache data for th
 | Token transit | Genesys bearer sent per `start` (or once at legacy pair) over HTTPS; extension does not persist token |
 | Vault storage | AES-256-GCM encrypted token in SQLite; link tokens stored as SHA-256 hashes |
 | Session binding | Launch code binds vault entry to `ps_tool_session` cookie |
-| Web API calls | Production default: vault mode only (`PS_TOOL_ALLOW_MANUAL_AUTH=1` to allow token/PKCE UI) |
+| Web API calls | Vault mode only — Genesys credentials from the encrypted vault bound to `ps_tool_session` |
 | Schema validation | Allowlisted fields; unknown keys rejected (`validateStartBody`, pair, handoff) |
 | Feature allowlist | Only known `genesys-*` feature IDs accepted |
 | Body size limit | 4 KB on launch POST routes |
@@ -133,7 +133,7 @@ Clears session-scoped vault credentials **and** session export/cache data for th
 
 **HTTPS policy:** Required outside `localhost` / `127.0.0.1`.
 
-See also [`docs/security-audit-corporate-policy.md`](security-audit-corporate-policy.md) for corporate policy alignment and env flags (`PS_TOOL_ALLOW_MANUAL_AUTH`, export retention, backups).
+See also [`docs/security-audit-corporate-policy.md`](security-audit-corporate-policy.md) for corporate policy alignment and env flags (export retention, backups, launch HMAC).
 
 ## Extension Setup
 

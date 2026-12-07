@@ -17,11 +17,11 @@ git clone https://github.com/James-Rhodes-G/Genesys_PS_Tool.git
 cd Genesys_PS_Tool
 npm install
 cp .env.example .env
-# Edit .env with your OAuth client ID and optional org settings
+# Edit .env — set VAULT_ENCRYPTION_KEY (required for extension launch)
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Load the Chrome extension from `extension/` and launch features from Genesys Cloud (see [Chrome extension launcher](#chrome-extension-launcher)). The app also listens at `http://localhost:3000`.
 
 ### Upgrading (0.2.0)
 
@@ -50,10 +50,6 @@ Copy `.env.example` to `.env` and configure:
 | --- | --- |
 | `PORT` | HTTP port (default `3000`) |
 | `JSON_BODY_LIMIT` | Express JSON body limit for large export payloads (default `50mb`) |
-| `GENESYS_OAUTH_CLIENT_ID` | OAuth client ID for PKCE login |
-| `GENESYS_OAUTH_REDIRECT_URI` | OAuth redirect URI (default `http://localhost:{PORT}/oauth/callback.html`) |
-| `GENESYS_OAUTH_SCOPES` | Space-separated OAuth scopes; `organization-authorization:readonly` is always added |
-| `GENESYS_PRIMARY_ORG_ID` | Primary org ID used during org-picker OAuth flow |
 | `GENESYS_AUTHORIZED_ORGS` | Comma-separated org IDs when trustor lookup is unavailable |
 | `GENESYS_AUTHORIZED_ORG_NAMES` | Optional comma-separated display names aligned with `GENESYS_AUTHORIZED_ORGS` |
 | `MOCK_API_MAX_RESPONSE_BODY_BYTES` | Max mock response body size (default `262144`) |
@@ -72,7 +68,6 @@ Copy `.env.example` to `.env` and configure:
 | `PS_TOOL_ADMIN_USERNAME` | Bootstrap first PS Tool **operator** when `admin.db` has no operators |
 | `PS_TOOL_ADMIN_PASSWORD` | Bootstrap operator password (hashed in `admin.db`; rotate after first login) |
 | `PS_TOOL_ADMIN_SESSION_TTL_MS` | Operator HttpOnly session lifetime (default 8 hours) |
-| `PS_TOOL_ALLOW_MANUAL_AUTH` | Set to `1` to enable web PKCE / manual token UI (default: extension vault only) |
 | `PS_TOOL_ALLOW_PASSWORD_EXPORT` | Set to `1` to allow generated passwords in bulk reset CSV (default: off) |
 | `SESSION_EXPORT_RETENTION_MS` | Purge aged export rows in `session.db` (default 24 hours) |
 | `BACKUP_INCLUDE_SESSION_DB` | Set to `1` to include `session.db` in daily backups (default: excluded) |
@@ -95,7 +90,7 @@ Copy `.env.example` to `.env` and configure:
 | `UPDATE_CHECK_CACHE_TTL_MS` | In-memory cache TTL for release metadata (default `3600000` — 1 hour) |
 | `APP_VERSION` | Optional version string for `/health`; defaults to `package.json` `version` |
 
-**Security:** Production-style deployments should use **extension launch only** (default: manual token/PKCE hidden until `PS_TOOL_ALLOW_MANUAL_AUTH=1`). The Genesys bearer is encrypted server-side and bound to the `ps_tool_session` cookie after `/launch?code=...`; the extension does not persist tokens. **PS Tool operator login** (separate from Genesys) gates server admin APIs. Never commit `.env`, access tokens, or SQLite database files. See [`docs/security-audit-corporate-policy.md`](docs/security-audit-corporate-policy.md).
+**Security:** Connect to Genesys orgs via **extension launch only**. The Genesys bearer is encrypted server-side and bound to the `ps_tool_session` cookie after `/launch?code=...`; the extension does not persist tokens. **PS Tool operator login** (separate from Genesys) gates server admin APIs. Never commit `.env`, access tokens, or SQLite database files. See [`docs/security-audit-corporate-policy.md`](docs/security-audit-corporate-policy.md).
 
 ## Features
 
@@ -358,8 +353,7 @@ public/js/
 
 ### Genesys org access (CS workflows)
 
-1. **Extension launch (recommended)** — Chrome extension calls `POST /api/launch/start`; web app opens in **vault mode** with Genesys API calls authenticated via the server session cookie (no bearer token in `localStorage`).
-2. **PKCE OAuth / manual token (optional)** — Enabled only when `PS_TOOL_ALLOW_MANUAL_AUTH=1`. PKCE uses `/oauth/callback.html` and `/api/genesys/oauth/token`; manual token uses the connect panel.
+**Extension launch** — Chrome extension calls `POST /api/launch/start`; the web app opens in **vault mode** with Genesys API calls authenticated via the server session cookie (no bearer token in `localStorage`).
 
 After connecting, the app binds the browser session to the org via `POST /api/session/bind`. Disconnecting or switching orgs clears session data (user cache, resource caches, export results) and vault credentials (`POST /api/launch/disconnect`).
 
@@ -496,8 +490,6 @@ Long-running bulk operations can be submitted as background jobs. The server ret
 curl -X POST http://localhost:3000/api/jobs \
   -H "Content-Type: application/json" \
   --cookie "ps_tool_session=<vault session from extension launch>" \
-  -H "x-genesys-region: us-east-1" \
-  -H "x-genesys-token: $TOKEN" \
   -d '{
     "type": "bulk-skill-assign",
     "payload": {
@@ -517,16 +509,14 @@ Response:
 
 ```bash
 curl http://localhost:3000/api/jobs/{jobId} \
-  -H "x-genesys-region: us-east-1" \
-  -H "x-genesys-token: $TOKEN"
+  --cookie "ps_tool_session=<vault session from extension launch>"
 ```
 
 ### Fetch results (after completion)
 
 ```bash
 curl "http://localhost:3000/api/jobs/{jobId}/results?offset=0&limit=100" \
-  -H "x-genesys-region: us-east-1" \
-  -H "x-genesys-token: $TOKEN"
+  --cookie "ps_tool_session=<vault session from extension launch>"
 ```
 
 Existing synchronous endpoints (for example `POST /api/genesys/users/bulk-skill-assign`) remain unchanged. See [`docs/concurrent-processing.md`](docs/concurrent-processing.md) for architecture details and migration guidance.
@@ -560,7 +550,7 @@ The `.gitignore` covers all of the above.
 
 `npm audit` may report high-severity vulnerabilities in `tar` pulled in by `node-gyp` during the `sqlite3` install chain. This is a build-time dependency path, not runtime.
 
-Do not commit `.env`, access tokens, OAuth secrets, or local database files.
+Do not commit `.env`, access tokens, or local database files.
 
 ## License
 

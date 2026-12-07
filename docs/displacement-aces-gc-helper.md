@@ -79,7 +79,7 @@ flowchart TB
 | Single-conversation inspect | Conversation Data / Attributes | migration matrix |
 | Flow execution debug (read path) | Flow execution + Architect timeline viewer | migration matrix |
 | Organization limits snapshot | Dashboard Organization Limits widget | migration matrix |
-| OAuth / org connection files | Extension vault + session (`POST /api/launch/start`) | README; replaces GCH Encryptor JSON + ACES credential profiles (different UX) |
+| Org connection / credential files | Extension vault + session (`POST /api/launch/start`) | README; replaces GCH Encryptor JSON + ACES credential profiles (different UX) |
 | Audit log query | Genesys Audit Log Viewer | migration matrix |
 | Notification subscriptions | User / Queue / Outbound + parsed messages | migration matrix |
 
@@ -280,7 +280,7 @@ Source: `FRS_TAB_SPECS.md` (processors for FRS menu **17**). Tabs implement **cr
 | **Full FRS tab processor suite** | 65+ tabs, ledgers, compare-to-org, xlsm Prompt OLE audio | Retain ACES menu **17** for greenfield implementations; use PS Tool for overlapping bulk/export | Yes — tab groups over years |
 | **Full-org clone orchestrator** (beta) | Dependency graph, gap reports, `./clone/` ledgers | ACES Clone all or manual ordering; PS Tool per-type clone when built | Per-type clone only |
 | **ACES `--cli` headless automation** | PS Tool is web-first | Extension launch + REST/job APIs; `exportAll` batch | Job API parity |
-| **GC Helper Encryptor + encrypted JSON** | Replaced by vault OAuth | Use extension launch; no Encryptor port | N/A — displaced |
+| **GC Helper Encryptor + encrypted JSON** | Replaced by extension vault launch | Use extension launch; no Encryptor port | N/A — displaced |
 | **Windows .exe / unsigned Mac .app distribution** | PS Tool is hosted Node app | Corporate deploy per `security-audit-corporate-policy.md` | Different delivery model |
 | **FRS/GCH rollback ledgers without apply engine** | Rollback tied to apply mutations | Do not claim rollback until PS Tool apply + audit design exists | No |
 

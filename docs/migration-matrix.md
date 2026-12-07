@@ -100,7 +100,7 @@ This matrix maps the extension actions in the legacy Genesys Cloud Chrome extens
 
 **Done**
 
-- Connection: **extension launch (recommended)** via vault session; optional manual token / OAuth PKCE when `PS_TOOL_ALLOW_MANUAL_AUTH=1`; org binding.
+- Connection: **extension launch** via vault session and org binding.
 - **PS Tool operator login** for server admin surfaces (separate from Genesys org access).
 - Exports: users, user roles, user skills, phones, roles, queues, queue members, skills, groups, group users, prompts, **data tables**.
 - Bulk actions: skill assign, role assign, auto answer, password reset, user logoff, bulk disconnect, **priority updater**, phone build, **phone mover**, **phone remover**, **phone site migrator**, load schedules, create master admin.
@@ -133,6 +133,7 @@ When a displacement item ships in the web app, add a row below (or promote an ex
 | --- | --- | --- | --- | --- |
 | GC Helper — Data Tables | Data table content export | `/api/genesys/datatables/export-package` | displaced | done |
 | GC Helper — Organization Limits | Org limits report | Dashboard + `/api/genesys/organizations/limits` | displaced | done |
+| GC Helper — Agent Details / Plus | User directory extract | Users export + documentation ZIP registry `users` | displaced | done |
 | GC Helper / ACES | Users, roles, skills, phones, queues, groups, prompts (user) | Export tables + prompts ZIP | displaced / partial | done |
 | ACES menu 0 | Disconnect conversations | Bulk Disconnect | displaced | done |
 | GC Helper — QM (4 modules) | Evaluation/Survey details & results | TBD exports + async jobs | planned (Phase 2) | — |
