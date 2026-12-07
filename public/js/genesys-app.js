@@ -48,7 +48,10 @@ import {
   collectUserRoleMappingsViaJob,
   collectUserSkillMappingsViaJob,
 } from "./user-export-job.js";
-import { formatUserSkillAssignments, getSkillsFromUser } from "./user-skill-export.js";
+import {
+  USER_AGENT_EXPORT_DEFAULT_COLUMNS,
+  buildUserAgentExportBaseColumns,
+} from "./user-agent-export-ui.js";
 import {
   connect,
   connectFromVault,
@@ -263,30 +266,63 @@ const humanizeColumnKey = (key) =>
     .trim()
     .replace(/\b\w/g, (char) => char.toUpperCase());
 
-const formatUserRoleNames = (user) => {
-  const roles = user?.authorization?.roles;
-  if (!Array.isArray(roles) || roles.length === 0) {
-    return "";
-  }
-
-  return roles
-    .map((role) => role?.name || role?.id || "")
-    .filter(Boolean)
-    .join(" | ");
-};
-
 const USER_EXPORT_DYNAMIC_EXCLUDED = new Set([
   "name",
   "id",
+  "email",
   "userName",
   "username",
+  "state",
+  "department",
+  "title",
+  "division",
+  "division.id",
+  "division.name",
+  "manager",
+  "manager.id",
+  "manager.name",
+  "team",
+  "team.id",
+  "team.name",
+  "acdAutoAnswer",
+  "dateLastLogin",
+  "employerInfo",
+  "employerInfo.employeeId",
+  "employerInfo.employeeType",
+  "employerInfo.officialName",
+  "employerInfo.dateHire",
+  "authorization",
+  "authorization.roles",
   "authorization.roles[].id",
   "authorization.roles[].name",
+  "authorization.unusedRoles",
   "authorization.unusedRoles[].id",
   "authorization.unusedRoles[].name",
+  "skills",
   "skills[].id",
   "skills[].name",
   "skills[].proficiency",
+  "languages",
+  "languages[].id",
+  "languages[].name",
+  "languages[].proficiency",
+  "groups",
+  "groups[].id",
+  "groups[].name",
+  "certifications",
+  "station",
+  "station.id",
+  "station.name",
+  "station.type",
+  "presence",
+  "presence.presenceDefinition",
+  "routingStatus",
+  "routingStatus.status",
+  "routingStatus.startTime",
+  "locations",
+  "locations[].id",
+  "locations[].name",
+  "customAttributes",
 ]);
 
 const collectLeafPaths = (value, prefix, paths) => {
@@ -455,32 +491,7 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
   };
 
   const createUsersExportMeta = (resultId, rows, title, status) => {
-    const baseColumns = [
-      { key: "name", header: "Name" },
-      {
-        key: "id",
-        header: "ID",
-        renderCell: (row) => buildUserProfileLink(row.id),
-      },
-      {
-        key: "userName",
-        header: "User Name",
-        getValues: (row) => [row.userName || row.username].filter(Boolean),
-        toCsv: (row) => row.userName || row.username || "",
-      },
-      {
-        key: "roles",
-        header: "Roles",
-        getValues: (row) => [formatUserRoleNames(row)].filter(Boolean),
-        toCsv: (row) => formatUserRoleNames(row),
-      },
-      {
-        key: "skills",
-        header: "Skills",
-        getValues: (row) => [formatUserSkillAssignments(getSkillsFromUser(row))].filter(Boolean),
-        toCsv: (row) => formatUserSkillAssignments(getSkillsFromUser(row)),
-      },
-    ];
+    const baseColumns = buildUserAgentExportBaseColumns(buildUserProfileLink);
     const dynamicColumns = createDynamicColumns(rows, USER_EXPORT_DYNAMIC_EXCLUDED);
 
     return {
@@ -491,7 +502,7 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
       rows,
       editMode: false,
       availableColumns: baseColumns.concat(dynamicColumns),
-      selectedColumnKeys: ["name", "id", "userName", "department", "state", "division.name"],
+      selectedColumnKeys: USER_AGENT_EXPORT_DEFAULT_COLUMNS,
     };
   };
 

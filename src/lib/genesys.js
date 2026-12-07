@@ -198,8 +198,9 @@ const getUsers = ({ region, token }) =>
     path: "/api/v2/users",
   });
 
+/** employerInfo must stay first (Genesys expand quirk). Bumps cache when changed — see expand_profile. */
 const USERS_CACHE_EXPAND =
-  "employerInfo,customAttributes,locations,authorization,skills,dateLastLogin";
+  "employerInfo,authorization,certifications,customAttributes,dateLastLogin,groups,languages,locations,presence,routingStatus,skills,station,team";
 
 const USERS_CACHE_QUERY = `expand=${USERS_CACHE_EXPAND}&sortOrder=ascending&state=any`;
 

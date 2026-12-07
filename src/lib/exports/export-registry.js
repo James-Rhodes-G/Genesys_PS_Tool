@@ -1,3 +1,6 @@
+import { USERS_CACHE_EXPAND } from "../genesys.js";
+import { USER_AGENT_DETAILS_PREFERRED_COLUMNS } from "./user-agent-export.js";
+
 const EXPORT_CATEGORIES = {
   directory: "Org and directory",
   people: "People and routing",
@@ -10,6 +13,17 @@ const EXPORT_CATEGORIES = {
 
 /** @type {CatalogExportDef[]} */
 const CATALOG_EXPORTS = [
+  {
+    id: "users",
+    label: "Users (Agent Details)",
+    gchModules: ["Agent Details", "Agent Details Plus"],
+    category: "people",
+    listPath: `/api/v2/users?expand=${encodeURIComponent(USERS_CACHE_EXPAND)}&sortOrder=ascending&state=any`,
+    preferredColumns: USER_AGENT_DETAILS_PREFERRED_COLUMNS,
+    rowShape: "agent-details",
+    batchDefault: true,
+    uiNavId: "genesys-users",
+  },
   {
     id: "divisions",
     label: "Divisions",
