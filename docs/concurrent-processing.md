@@ -36,7 +36,7 @@ PSTool Action / API Client
 
 ## Authentication
 
-Job routes use the same Genesys credential resolution as `/api/genesys/*`: with default security policy, requests must include a vault session cookie (`ps_tool_session` after extension launch). Client `x-genesys-token` headers are accepted only when `PS_TOOL_ALLOW_MANUAL_AUTH=1`.
+Job routes use the same Genesys credential resolution as `/api/genesys/*`: requests must include a vault session cookie (`ps_tool_session` after extension launch). Credentials are read from the encrypted vault bound to that session.
 
 ## Job API
 
@@ -118,7 +118,7 @@ Interfaces are designed for future replacement:
 - No cross-instance job visibility
 - Large result sets remain in memory (paginate via `/results`)
 - Cancel/pause is stubbed via `AbortSignal` but not exposed via API yet
-- No OAuth refresh-token flow; 401 recovery uses vault re-read when available
+- 401 recovery uses vault re-read when available; re-launch from the extension if the vault session expired
 
 ## Tests
 

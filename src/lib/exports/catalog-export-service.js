@@ -10,9 +10,11 @@ import {
   getSkills,
   getTeams,
   getWrapupCodes,
+  paginateUsersExpanded,
 } from "../genesys.js";
 import { flattenEntities } from "./flatten-row.js";
 import { getExportById } from "./export-registry.js";
+import { mapUsersToAgentDetailRows } from "./user-agent-export.js";
 import { paginateAllWithApiClient } from "./paginate-all.js";
 
 const CREDENTIAL_FETCHERS = {
@@ -27,6 +29,7 @@ const CREDENTIAL_FETCHERS = {
   skills: (credentials) => getSkills(credentials),
   groups: (credentials) => getGroups(credentials),
   phones: (credentials) => getPhones(credentials),
+  users: (credentials) => paginateUsersExpanded(credentials),
 };
 
 const fetchCatalogEntitiesWithCredentials = async (exportId, credentials) => {
@@ -45,8 +48,12 @@ const fetchCatalogEntitiesWithApiClient = async (exportId, apiClient, itemContex
   return paginateAllWithApiClient(apiClient, def.listPath, { itemContext });
 };
 
-const entitiesToRows = (entities, exportDef) =>
-  flattenEntities(entities, { preferredColumns: exportDef?.preferredColumns || [] });
+const entitiesToRows = (entities, exportDef) => {
+  if (exportDef?.rowShape === "agent-details") {
+    return mapUsersToAgentDetailRows(entities);
+  }
+  return flattenEntities(entities, { preferredColumns: exportDef?.preferredColumns || [] });
+};
 
 const fetchCatalogRows = async (exportId, credentials) => {
   const def = getExportById(exportId);

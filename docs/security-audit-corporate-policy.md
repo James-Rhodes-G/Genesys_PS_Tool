@@ -1,7 +1,7 @@
 # PS Tool Security Audit — Corporate Policy Alignment
 
-**Document version:** 2.1  
-**Date:** 2026-10-22  
+**Document version:** 2.2  
+**Date:** 2026-12-07  
 **Scope:** Genesys PS Tool (Node web app + Chrome extension), assessed against Customer Success security reminders (local credential storage, approved auth, data location, least privilege).  
 **Reference policy:** Internal CS security email (Oct 2026); [Genesys Cloud Auth Orgs (Confluence)](https://genesys-confluence.atlassian.net/wiki/spaces/CusCare/pages/69023960/Genesys+Cloud+Auth+Orgs).
 
@@ -13,7 +13,7 @@ This audit covers three **priority risks** and documents **code remediations** s
 
 | Risk | Theme | Severity | Status after remediations |
 | --- | --- | --- | --- |
-| **1** | Customer / session credentials on user machines | High | **Mitigated** for production defaults: extension-only launch path, no extension token persistence, vault-only web API, manual auth opt-in |
+| **1** | Customer / session credentials on user machines | High | **Mitigated:** extension-only launch path, no extension token persistence, vault-only web API |
 | **2** | Customer data persisted on disk (SQLite, backups) | High | **Mitigated:** shorter export retention, purge on credential expiry/disconnect, orphan cache purge, `session.db` excluded from backups by default |
 | **3** | Customer data in motion (CSV, passwords in exports) | High (policy-dependent) | **Mitigated:** password-in-CSV gated by server policy; CSV downloads audited server-side; CS exports still require governance |
 
@@ -29,8 +29,8 @@ This audit covers three **priority risks** and documents **code remediations** s
 | --- | --- |
 | **Extension launch** | `POST /api/launch/start` — token sent per launch only; returns one-time `launchUrl`; no `linkToken` / `pairContext` in `chrome.storage` — [`extension/js/launch.js`](../extension/js/launch.js), [`src/routes/launch.js`](../src/routes/launch.js) |
 | **Extension UX** | Token display/copy removed from side panel — [`extension/sidepanel.html`](../extension/sidepanel.html) |
-| **Web manual auth** | Default **off**; `PS_TOOL_ALLOW_MANUAL_AUTH=1` to enable PKCE/token UI — [`src/lib/security-policy.js`](../src/lib/security-policy.js), [`public/js/genesys-app.js`](../public/js/genesys-app.js) |
-| **API credential source** | `/api/genesys/*`, `/api/jobs`, `/api/mock-api/*` reject client tokens unless manual auth allowed; vault session required otherwise (`VAULT_SESSION_REQUIRED`) — [`src/lib/genesys-request-credentials.js`](../src/lib/genesys-request-credentials.js) |
+| **Genesys connect path** | **Extension launch only** for supported deployments — Chrome side panel → `POST /api/launch/start` — [`extension/js/launch.js`](../extension/js/launch.js), [`docs/launch-endpoint.md`](launch-endpoint.md) |
+| **API credential source** | `/api/genesys/*`, `/api/jobs`, `/api/mock-api/*` use vault credentials from HttpOnly `ps_tool_session`; client bearer tokens are not a supported connect path (`VAULT_SESSION_REQUIRED`) — [`src/lib/genesys-request-credentials.js`](../src/lib/genesys-request-credentials.js) |
 | **Session UX** | Modal on expired vault session — [`public/js/api-error-modal.js`](../public/js/api-error-modal.js), [`public/js/genesys-client.js`](../public/js/genesys-client.js) |
 | **Data at rest** | Disconnect clears credentials **and** session export/cache; orphan purge; export retention default 24h — [`src/data/session-db.js`](../src/data/session-db.js), [`src/server.js`](../src/server.js) |
 | **Backups** | `session.db` omitted unless `BACKUP_INCLUDE_SESSION_DB=1` — [`src/lib/admin-jobs.js`](../src/lib/admin-jobs.js) |
@@ -67,7 +67,7 @@ Evidence: [`src/middleware/admin-session.js`](../src/middleware/admin-session.js
 
 ### Issue
 
-Corporate policy prohibits storing **customer** credentials and tokens on local machines. PS Tool previously persisted Genesys bearer tokens in `localStorage`, OAuth PKCE state, extension `chrome.storage` (`pairContext`, `linkToken`), and showed copyable tokens in the side panel.
+Corporate policy prohibits storing **customer** credentials and tokens on local machines. PS Tool previously persisted Genesys bearer tokens in `localStorage`, legacy web login state, extension `chrome.storage` (`pairContext`, `linkToken`), and showed copyable tokens in the side panel.
 
 ### Resolution (implemented)
 
@@ -75,8 +75,8 @@ Corporate policy prohibits storing **customer** credentials and tokens on local 
 | --- | --- |
 | Extension token storage | **Removed.** Each launch uses `POST /api/launch/start` with in-memory token from the Genesys tab only. |
 | Extension token copy UX | **Removed** from side panel. |
-| Web manual login / PKCE | **Disabled by default.** Header auth UI hidden; connect blocked unless `PS_TOOL_ALLOW_MANUAL_AUTH=1`. |
-| Web API tokens in headers/body | **Rejected** when manual auth is off; server uses vault credentials from HttpOnly session only. |
+| Web browser connect | **Extension launch only** — users do not paste tokens or run a separate web login flow. |
+| Web API tokens in headers/body | **Not supported** for Genesys org access; server uses vault credentials from HttpOnly session only. |
 | Vault launch page | Still sets org/user metadata in `localStorage` and **does not** store bearer token (`ps_tool_token` removed on consume). |
 | Server tokens | Encrypted in `session.db` for active vault TTL (unchanged; required for server-side Genesys API calls). |
 | Host `.env` | Still holds `VAULT_ENCRYPTION_KEY`, optional bootstrap operator password (operational control). |
@@ -84,7 +84,6 @@ Corporate policy prohibits storing **customer** credentials and tokens on local 
 
 ### Residual risk / follow-up
 
-- OAuth PKCE **localStorage** still used when `PS_TOOL_ALLOW_MANUAL_AUTH=1` (dev/legacy only).
 - Org/user display fields remain in `localStorage` in vault mode (not bearer secrets).
 - Confirm extension `gcui_auth` usage with **Genesys Cloud Auth Orgs** guidance.
 - Production: HTTPS, `LAUNCH_HMAC_SECRET`, rotate bootstrap operator password.
@@ -132,7 +131,7 @@ PS Tool delivers CSV downloads and bulk workflows. Bulk password reset could inc
 | Genesys Audit Log Viewer | Remains **public** (vault session). Results paginated via Genesys `cursor` (100/page in UI); **Download CSV** re-fetches all pages for the query. |
 | PS Tool Audit Log (admin) | Operator-gated; paginated at 25 events/page via `/api/admin/events?limit=&offset=`. |
 | User Mock API | Remains **public** under vault session; admin registry operator-gated. |
-| Manual auth exports | Blocked unless manual auth explicitly enabled (same vault gate as APIs). |
+| Exports without vault session | Blocked — same vault gate as Genesys APIs (`VAULT_SESSION_REQUIRED`). |
 
 ### Residual risk / follow-up
 
@@ -146,7 +145,6 @@ PS Tool delivers CSV downloads and bulk workflows. Bulk password reset could inc
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `PS_TOOL_ALLOW_MANUAL_AUTH` | off | Allow token/PKCE web login |
 | `PS_TOOL_ALLOW_PASSWORD_EXPORT` | off | Allow generated passwords in bulk reset CSV |
 | `SESSION_EXPORT_RETENTION_MS` | 86400000 (24h) | Purge aged export rows |
 | `BACKUP_INCLUDE_SESSION_DB` | off | Include customer-heavy DB in backups |
@@ -191,11 +189,11 @@ Operations Dashboard, Endpoint Registry, PS Tool Audit Log, Activity Timeline, D
 | Policy reminder | PS Tool control | Risk |
 | --- | --- | --- |
 | No customer credentials on local machine | Extension start launch; no token in extension storage; vault-only API default | 1 |
-| Approved Genesys auth | Extension reads active Genesys session; manual OAuth opt-in | 1 / governance |
+| Approved Genesys auth | Extension reads active Genesys session; vault launch hands off to web app | 1 / governance |
 | No customer data outside approved locations | Retention, disconnect purge, backup exclude `session.db` | 2 |
 | Least privilege | Genesys RBAC + operator vs CS separation | 1, admin |
 | Approved tools / equipment | Deployment model + env flags | All |
 
 ---
 
-*Document reflects codebase after Risk 1–3 remediations and admin operator login. Re-validate when hosting model or export governance changes.*
+*Document reflects codebase after Risk 1–3 remediations, admin operator login, and extension-only Genesys connect for supported deployments. Re-validate when hosting model or export governance changes.*
