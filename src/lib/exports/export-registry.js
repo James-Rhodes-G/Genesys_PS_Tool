@@ -1,5 +1,10 @@
-import { USERS_CACHE_EXPAND } from "../genesys.js";
+import { PHONES_LIST_QUERY, USERS_CACHE_EXPAND } from "../genesys.js";
+import { PHONE_DETAILS_PREFERRED_COLUMNS } from "./phone-details-export.js";
+import { QUEUES_EXTRA_PREFERRED_COLUMNS } from "./queues-extra-export.js";
+import { SKILLS_LANGUAGES_PREFERRED_COLUMNS } from "./skills-languages-export.js";
 import { USER_AGENT_DETAILS_PREFERRED_COLUMNS } from "./user-agent-export.js";
+
+const SKILLS_EXPORT_USERS_LIST_PATH = `/api/v2/users?expand=${encodeURIComponent(USERS_CACHE_EXPAND)}&sortOrder=ascending&state=any`;
 
 const EXPORT_CATEGORIES = {
   directory: "Org and directory",
@@ -45,7 +50,7 @@ const CATALOG_EXPORTS = [
   {
     id: "sites",
     label: "Sites",
-    gchModules: ["Phone Details"],
+    gchModules: ["Sites"],
     category: "telephony",
     listPath: "/api/v2/telephony/providers/edges/sites",
     preferredColumns: ["name", "id", "location.name", "managed"],
@@ -90,28 +95,24 @@ const CATALOG_EXPORTS = [
   },
   {
     id: "queues",
-    label: "Queues",
-    gchModules: ["Queues"],
+    label: "Queues (Queues + Extra)",
+    gchModules: ["Queues", "Queues - Extra"],
     category: "people",
     listPath: "/api/v2/routing/queues",
-    preferredColumns: [
-      "name",
-      "id",
-      "division.name",
-      "description",
-      "memberCount",
-      "acwSettings.wrapupCode",
-    ],
+    preferredColumns: QUEUES_EXTRA_PREFERRED_COLUMNS,
+    rowShape: "queue-extra",
     batchDefault: true,
     uiNavId: "genesys-queues",
   },
   {
     id: "skills",
-    label: "Skills",
+    label: "Skills (Skills and Languages)",
     gchModules: ["Skills and Languages"],
     category: "people",
     listPath: "/api/v2/routing/skills?sortBy=name&sortOrder=asc",
-    preferredColumns: ["name", "id", "state"],
+    usersListPath: SKILLS_EXPORT_USERS_LIST_PATH,
+    preferredColumns: SKILLS_LANGUAGES_PREFERRED_COLUMNS,
+    rowShape: "skills-languages",
     batchDefault: true,
     uiNavId: "genesys-skills",
   },
@@ -127,12 +128,13 @@ const CATALOG_EXPORTS = [
   },
   {
     id: "phones",
-    label: "Phones",
+    label: "Phones (Phone Details)",
     gchModules: ["Phone Details"],
     category: "telephony",
-    listPath: "/api/v2/telephony/providers/edges/phones",
-    preferredColumns: ["name", "id", "site.name", "phoneBaseSettings.name", "division.name"],
-    batchDefault: false,
+    listPath: `/api/v2/telephony/providers/edges/phones?${PHONES_LIST_QUERY}`,
+    preferredColumns: PHONE_DETAILS_PREFERRED_COLUMNS,
+    rowShape: "phone-details",
+    batchDefault: true,
     uiNavId: "genesys-phones",
   },
 ];

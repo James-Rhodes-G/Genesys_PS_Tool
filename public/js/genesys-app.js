@@ -53,6 +53,19 @@ import {
   buildUserAgentExportBaseColumns,
 } from "./user-agent-export-ui.js";
 import {
+  PHONE_DETAILS_EXPORT_DEFAULT_COLUMNS,
+  buildPhoneDetailsExportBaseColumns,
+} from "./phone-details-export-ui.js";
+import {
+  QUEUES_EXTRA_EXPORT_DEFAULT_COLUMNS,
+  buildQueuesExtraExportBaseColumns,
+} from "./queues-extra-export-ui.js";
+import {
+  SKILLS_LANGUAGES_EXPORT_DEFAULT_COLUMNS,
+  buildSkillsLanguageExportBaseColumns,
+  mapSkillsToLanguageDetailRows,
+} from "./skills-languages-export-ui.js";
+import {
   connect,
   connectFromVault,
   assignRoutingSkillsToUsersViaJob,
@@ -325,6 +338,78 @@ const USER_EXPORT_DYNAMIC_EXCLUDED = new Set([
   "customAttributes",
 ]);
 
+const PHONE_EXPORT_DYNAMIC_EXCLUDED = new Set([
+  "name",
+  "id",
+  "state",
+  "division",
+  "division.id",
+  "division.name",
+  "site",
+  "site.id",
+  "site.name",
+  "phoneBaseSettings",
+  "phoneBaseSettings.id",
+  "phoneBaseSettings.name",
+  "hardwareName",
+  "hardwareId",
+  "webRtcUser",
+  "webRtcUser.id",
+  "webRtcUser.name",
+  "lines",
+  "lines[].id",
+  "lines[].name",
+  "lines[].edgeGroup",
+  "lines[].edgeGroup.id",
+  "lines[].edgeGroup.name",
+  "lines[].loggedInUser",
+  "lines[].loggedInUser.id",
+  "lines[].loggedInUser.name",
+  "lines[].defaultForUser",
+  "lines[].defaultForUser.id",
+  "lines[].defaultForUser.name",
+  "lines[].extensions",
+  "lines[].extensions[].address",
+  "lines[].lineBaseSettings",
+  "lines[].lineBaseSettings.id",
+  "lines[].lineBaseSettings.name",
+  "lines[].properties",
+  "lines[].properties.station_recording_enabled",
+  "properties",
+  "dateCreated",
+  "dateModified",
+]);
+
+const QUEUE_EXPORT_DYNAMIC_EXCLUDED = new Set([
+  "name",
+  "id",
+  "description",
+  "memberCount",
+  "division",
+  "division.id",
+  "division.name",
+  "acwSettings",
+  "acwSettings.wrapupCode",
+  "acwSettings.timeoutMs",
+  "routingRules",
+  "bullseye",
+  "mediaSettings",
+  "defaultScripts",
+  "modifiedBy",
+  "skillEvaluationMethod",
+  "callRoutingMethod",
+  "queueRoutingMethod",
+  "scoringMethod",
+  "enableManualAssignment",
+  "enableTranscription",
+  "autoAnswerOnly",
+  "suppressInQueueCalls",
+  "whisperPrompt",
+  "outboundEmailAddress",
+  "dateCreated",
+  "dateModified",
+]);
+
 const collectLeafPaths = (value, prefix, paths) => {
   if (Array.isArray(value)) {
     value.forEach((item) => {
@@ -441,18 +526,6 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
     const safeAppDomain = escapeHtml(getCurrentAppDomain());
     return `<a href="https://apps.${safeAppDomain}/directory/#/admin/directory/peopleV2/${safeUserId}" target="_blank" rel="noreferrer noopener">${safeUserId}</a>`;
   };
-
-  const hasPhoneRecordingEnabled = (phone) =>
-    Array.isArray(phone.lines) &&
-    phone.lines.some(
-      (line) =>
-        line &&
-        line.properties &&
-        line.properties.station_recording_enabled &&
-        line.properties.station_recording_enabled.value &&
-        line.properties.station_recording_enabled.value.instance != null &&
-        line.properties.station_recording_enabled.value.instance !== ""
-    );
 
   const getColumnValues = (column, row) => {
     if (typeof column.getValues === "function") {
@@ -889,24 +962,8 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
   });
 
   const createPhonesExportMeta = (resultId, rows, title, status) => {
-    const baseColumns = [
-      { key: "name", header: "Name" },
-      { key: "id", header: "ID" },
-      { key: "division.name", header: "Division" },
-      { key: "site.name", header: "Site" },
-      { key: "phoneBaseSettings.name", header: "Base Settings" },
-      {
-        key: "__stationRecording",
-        header: "Station Recording",
-        getValues: (row) => [hasPhoneRecordingEnabled(row) ? "true" : "false"],
-        renderCell: (row) => (hasPhoneRecordingEnabled(row) ? "✅" : "❌"),
-        toCsv: (row) => (hasPhoneRecordingEnabled(row) ? "true" : "false"),
-      },
-    ];
-    const dynamicColumns = createDynamicColumns(
-      rows,
-      new Set(["name", "id", "division.name", "site.name", "phoneBaseSettings.name"])
-    );
+    const baseColumns = buildPhoneDetailsExportBaseColumns();
+    const dynamicColumns = createDynamicColumns(rows, PHONE_EXPORT_DYNAMIC_EXCLUDED);
 
     return {
       resultId,
@@ -916,9 +973,36 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
       rows,
       editMode: false,
       availableColumns: baseColumns.concat(dynamicColumns),
-      selectedColumnKeys: ["name", "id", "division.name", "site.name", "phoneBaseSettings.name", "__stationRecording"],
+      selectedColumnKeys: PHONE_DETAILS_EXPORT_DEFAULT_COLUMNS,
     };
   };
+
+  const createQueuesExportMeta = (resultId, rows, title, status) => {
+    const baseColumns = buildQueuesExtraExportBaseColumns();
+    const dynamicColumns = createDynamicColumns(rows, QUEUE_EXPORT_DYNAMIC_EXCLUDED);
+
+    return {
+      resultId,
+      title,
+      status,
+      exportType: "queues",
+      rows,
+      editMode: false,
+      availableColumns: baseColumns.concat(dynamicColumns),
+      selectedColumnKeys: QUEUES_EXTRA_EXPORT_DEFAULT_COLUMNS,
+    };
+  };
+
+  const createSkillsLanguageExportMeta = (resultId, rows, title, status) => ({
+    resultId,
+    title,
+    status,
+    exportType: "skills",
+    rows,
+    editMode: false,
+    availableColumns: buildSkillsLanguageExportBaseColumns(),
+    selectedColumnKeys: SKILLS_LANGUAGES_EXPORT_DEFAULT_COLUMNS,
+  });
 
     const createSimpleExportMeta = (resultId, rows, title, status, exportType, preferredColumns = []) => {
       const dynamicColumns = createDynamicColumns(rows, new Set());
@@ -3706,25 +3790,24 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
       countLabel: "queues",
       failureMessage: "Queues export failed",
       loader: loadCachedQueuesForSession,
-      createExportMeta: (resultId, rows, title, status) =>
-        createSimpleExportMeta(resultId, rows, title, status, "queues", [
-          "name",
-          "id",
-          "division.name",
-          "description",
-          "memberCount",
-        ]),
+      createExportMeta: createQueuesExportMeta,
     });
 
     wireExportButton(skillsBtn, {
       title: "Export: Skills",
-      loadingStatus: "Loading skills...",
-      loadingMessage: 'Fetching "/api/v2/routing/skills"...',
+      loadingStatus: "Loading skills and user language data...",
+      loadingMessage:
+        'Fetching "/api/v2/routing/skills" and session users (routing skills + languages)...',
       countLabel: "skills",
       failureMessage: "Skills export failed",
-      loader: loadCachedSkillsForSession,
-      createExportMeta: (resultId, rows, title, status) =>
-        createSimpleExportMeta(resultId, rows, title, status, "skills", ["name", "id", "state"]),
+      loader: async (credentials) => {
+        const [skills, { users }] = await Promise.all([
+          loadCachedSkillsForSession(credentials),
+          loadSessionUsers(credentials),
+        ]);
+        return mapSkillsToLanguageDetailRows(skills, users);
+      },
+      createExportMeta: createSkillsLanguageExportMeta,
     });
 
     wireExportButton(groupsBtn, {

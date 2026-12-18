@@ -266,11 +266,36 @@ const paginateUsersExpanded = async ({ region, token, pageSize = 100, onPage }) 
   return users;
 };
 
+const PHONES_EXPORT_EXPAND = "site,phoneBaseSettings,lines,division";
+const PHONES_EXPORT_FIELDS = [
+  "id",
+  "name",
+  "state",
+  "division",
+  "site",
+  "phoneBaseSettings",
+  "hardwareName",
+  "hardwareId",
+  "webRtcUser",
+  "properties.*",
+  "lines.id",
+  "lines.name",
+  "lines.edgeGroup",
+  "lines.lineBaseSettings",
+  "lines.loggedInUser",
+  "lines.defaultForUser",
+  "lines.extensions",
+  "lines.properties.*",
+  "dateCreated",
+  "dateModified",
+].join(",");
+const PHONES_LIST_QUERY = `expand=${encodeURIComponent(PHONES_EXPORT_EXPAND)}&fields=${encodeURIComponent(PHONES_EXPORT_FIELDS)}`;
+
 const getPhones = ({ region, token }) =>
   genesysPaginatedRequest({
     region,
     token,
-    path: "/api/v2/telephony/providers/edges/phones?expand=site,phoneBaseSettings,lines&fields=webRtcUser,properties.*,lines.loggedInUser,lines.defaultForUser",
+    path: `/api/v2/telephony/providers/edges/phones?${PHONES_LIST_QUERY}`,
   });
 
 const getRoles = ({ region, token }) =>
@@ -1997,6 +2022,7 @@ export {
   leanUserForCache,
   paginateUsersExpanded,
   USERS_CACHE_EXPAND,
+  PHONES_LIST_QUERY,
   getPhones,
   getPhone,
   getPasswordPolicy,

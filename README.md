@@ -434,6 +434,7 @@ Priority Updater decrements priority by 1 for each selected interaction starting
 
 | Date | Change |
 | --- | --- |
+| 2026-12-11 | **GCH export parity** — Phone Details (`phones`), **Queues + Extra** (`queues`), **Skills and Languages** (`skills` with user routing/language rollups); documentation ZIP uses **wide flatten** for other registry catalogs; shaped mappers keep fixed GCH columns |
 | 2026-12-02 | **Notification & JSON copy** — Shared `copy-clipboard.js` and `copy-buttons.css` (Embedded Framework parity): WSS stream **Copy all** on subscription pages, **Copy all** on Conversation Data JSON, per-card and bulk copy on Parsed Messages and Chat Agent trace |
 | 2026-11-19 | **0.2.1 — Extension Org dashboard launch** — Side panel **Open Dashboard** in Org Info (`genesys-dashboard`); bump server and extension versions together when deploying |
 | 2026-11-18 | **Exports nav + automation** — Collapsible Exports nav sections mirroring registry categories; Documentation export checkboxes grouped the same way; catalog export nav buttons wired in the main app; Chat Agent Tester conversation automation split into `chat-agent-automation-runner.js`, `chat-agent-transcript.js`, and `chat-agent-response-eval.js` |
@@ -470,6 +471,10 @@ Priority Updater decrements priority by 1 for each selected interaction starting
 | `scripts/test-notification-message-store.mjs` | Parsed message store behavior |
 | `scripts/test-mock-api.mjs` | Mock API slug normalization, redaction, lifecycle, validation |
 | `scripts/test-export-flatten.mjs` | Catalog row flattening and export registry defaults |
+| `scripts/test-user-agent-export.mjs` | Agent Details CSV columns and registry `users` batch default |
+| `scripts/test-phone-details-export.mjs` | Phone Details CSV columns and registry `phones` batch default |
+| `scripts/test-queues-extra-export.mjs` | Queues - Extra CSV columns and registry `queues` |
+| `scripts/test-skills-languages-export.mjs` | Skills and Languages CSV and user rollup columns |
 | `scripts/test-export-batch.mjs` | Documentation ZIP builder and `export-batch` job item shaping |
 | `scripts/test-chat-agent-automation.mjs` | Automation script parsing, bot-turn selection, expected-response evaluation |
 | `scripts/test-web-messaging-domain.mjs` | Web Messaging URLs, deployment origin allowlist, chat frame parser |
