@@ -2,6 +2,8 @@
 
 Web-based replacement for the legacy Genesys Cloud Chrome extension PS Tool. Connect to an organization, run exports and bulk admin workflows, subscribe to notification topics, and view diagnostics — all through a browser UI built with Genesys Spark (GUX) components.
 
+**Version:** 0.2.2 (server [`package.json`](package.json) and [`extension/manifest.json`](extension/manifest.json) — keep in sync when releasing).
+
 **Repository name:** `Genesys_PS_Tool`
 
 For extension-to-web migration status, see [`docs/migration-matrix.md`](docs/migration-matrix.md).
@@ -23,13 +25,13 @@ npm run dev
 
 Load the Chrome extension from `extension/` and launch features from Genesys Cloud (see [Chrome extension launcher](#chrome-extension-launcher)). The app also listens at `http://localhost:3000`.
 
-### Upgrading (0.2.0)
+### Upgrading
 
-PS Tool **0.2.0** adds catalog exports, **Documentation export** (multi-module ZIP / `exportAll` replacement), data-table ZIP packaging improvements, and displacement docs for ACES / GC_API_Helper. **Update the server and extension together** so versions match and the side-panel update banner stays clear:
+**Current release: 0.2.2** — GC Helper–aligned shaped exports (phone details, queues + extra, skills and languages, directory group members, prompts user/system in documentation ZIP). **0.2.1** added the extension **Open Dashboard** launch; **0.2.0** added catalog exports and **Documentation export** (multi-module ZIP). **Update the server and extension together** so [`package.json`](package.json) and [`extension/manifest.json`](extension/manifest.json) versions match and the side-panel update banner stays clear:
 
 1. Pull this release (or deploy the new server build) and run `npm install` if dependencies changed.
 2. Restart the Node server (`npm run start` or your process manager).
-3. Reload the Chrome extension from `extension/` (or install the release artifact) so [`extension/manifest.json`](extension/manifest.json) reports **0.2.0**.
+3. Reload the Chrome extension from `extension/` (or install the release artifact) so the manifest reports **0.2.2**.
 4. Hard-refresh the PS Tool browser tab (or close and relaunch from the extension).
 
 If `UPDATE_CHECK_ENABLED` is on and `GITHUB_REPO` is set, the terminal and extension show when either component is behind the latest GitHub release.
@@ -101,10 +103,13 @@ Copy `.env.example` to `.env` and configure:
 | Users | Full user list with column picker and CSV download |
 | User Roles | Division-scoped role assignments per user |
 | User Skills | Skill proficiency assignments per user |
-| Phone | Phone inventory export |
-| Roles, Queues, Skills, Groups | Standard catalog exports |
-| **Prompts** | User prompt export with **Listen {resourceId}** links for recordings, optional recordings ZIP, and an **Export for import** package (see [Prompts export](#prompts-export)) |
-| Queue Members / Group Users | Selector-driven member exports |
+| **Phone** | GCH **Phone Details** columns (interactive export + documentation ZIP `phones`) |
+| **Queues** | Queue catalog plus **Queues + Extra** shaped columns (`queues` in documentation ZIP) |
+| **Skills** | Skills catalog plus **Skills and Languages** user rollups (`skills` in documentation ZIP) |
+| Roles, Groups | Standard catalog exports |
+| **Group Members (All)** | Org-wide directory group members (user `groups` + groups catalog — GCH Directory Groups wide extract) |
+| **Prompts** | User prompts — GCH-shaped table, **Listen** links, optional recordings ZIP, **Export for import** (see [Prompts export](#prompts-export)); system prompts via documentation ZIP `prompts-system` |
+| Queue Members / Group Users | Selector-driven member exports (single queue / single group) |
 | **Data Table Export** | Multi-select Architect data tables; server builds one CSV per table (`{org}_{tableName}_{YYYYMMDD}.csv`) inside `{org}_datatables_{YYYYMMDD}.zip` (full row data via `showbrief=false`) |
 | **Catalog exports** | Divisions, wrap-up codes, locations, teams, sites, campaigns (registry-backed list APIs) |
 | **Documentation export** | Multi-select catalogs → single ZIP (`POST /api/genesys/exports/batch-package`); displaces extension `exportAll` / GC Helper documentation bundles (see [`docs/displacement-aces-gc-helper.md`](docs/displacement-aces-gc-helper.md)) |
@@ -113,11 +118,11 @@ The **Exports** nav groups items into collapsible sections — **Org and directo
 
 #### Prompts export
 
-Always covers every loaded user prompt (including rows offloaded to the session DB); there is no row selection. System prompts are not included.
+Always covers every loaded user prompt (including rows offloaded to the session DB); there is no row selection. System prompts are not included in the interactive export; **Documentation export** can include registry catalogs `prompts-user` and `prompts-system` (one row per prompt, pipe-separated resource fields — GCH-aligned).
 
 | Action | Result |
 | --- | --- |
-| Media URI column | Each resource with a recording renders as a **Listen {resourceId}** link. The CSV keeps the raw `mediaUri` URL(s). |
+| Media URIs column | Each `https` recording URL renders as a **Listen** link. The CSV keeps pipe-separated `mediaUri` values. |
 | **Export CSV** | Normal table CSV. With **Include recordings (ZIP)** checked, also downloads `{org}_prompts_recordings_{date}.zip` containing `{promptName}_{resourceId}.wav` files (backup naming). |
 | **Export for import** | Downloads `{org}_prompts_import_{date}.zip` for Architect **Prompts > Import**: `prompts_bulk_import.csv` plus every recording. |
 
@@ -434,6 +439,9 @@ Priority Updater decrements priority by 1 for each selected interaction starting
 
 | Date | Change |
 | --- | --- |
+| 2026-12-18 | **0.2.2 — GCH export parity** — Phone Details, Queues + Extra, Skills and Languages, Directory Group Members, Prompts (User/System shaped CSV); bump server `package.json` and `extension/manifest.json` together when deploying |
+| 2026-12-18 | **Prompts (User + System)** — GCH-shaped one-row-per-prompt CSV in interactive export and documentation ZIP (`prompts-user`, `prompts-system`); import/recordings packages still use raw API prompt objects |
+| 2026-12-18 | **Directory Group Members** — org-wide one-row-per-member export built from **expanded users** (`groups` on user cache / Agent Details sync) plus groups catalog — avoids per-group `/individuals` calls; per-group **Group Users** uses same columns |
 | 2026-12-11 | **GCH export parity** — Phone Details (`phones`), **Queues + Extra** (`queues`), **Skills and Languages** (`skills` with user routing/language rollups); documentation ZIP uses **wide flatten** for other registry catalogs; shaped mappers keep fixed GCH columns |
 | 2026-12-02 | **Notification & JSON copy** — Shared `copy-clipboard.js` and `copy-buttons.css` (Embedded Framework parity): WSS stream **Copy all** on subscription pages, **Copy all** on Conversation Data JSON, per-card and bulk copy on Parsed Messages and Chat Agent trace |
 | 2026-11-19 | **0.2.1 — Extension Org dashboard launch** — Side panel **Open Dashboard** in Org Info (`genesys-dashboard`); bump server and extension versions together when deploying |
@@ -475,6 +483,8 @@ Priority Updater decrements priority by 1 for each selected interaction starting
 | `scripts/test-phone-details-export.mjs` | Phone Details CSV columns and registry `phones` batch default |
 | `scripts/test-queues-extra-export.mjs` | Queues - Extra CSV columns and registry `queues` |
 | `scripts/test-skills-languages-export.mjs` | Skills and Languages CSV and user rollup columns |
+| `scripts/test-directory-group-members-export.mjs` | Directory Group Members wide export |
+| `scripts/test-prompts-detail-export.mjs` | Prompts User/System shaped rows for documentation ZIP |
 | `scripts/test-export-batch.mjs` | Documentation ZIP builder and `export-batch` job item shaping |
 | `scripts/test-chat-agent-automation.mjs` | Automation script parsing, bot-turn selection, expected-response evaluation |
 | `scripts/test-web-messaging-domain.mjs` | Web Messaging URLs, deployment origin allowlist, chat frame parser |

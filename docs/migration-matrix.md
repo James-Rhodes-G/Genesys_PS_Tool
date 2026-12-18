@@ -2,7 +2,7 @@
 
 This matrix maps the extension actions in the legacy Genesys Cloud Chrome extension PS Tool to the **Genesys PS Tool** web app (`Genesys_PS_Tool`).
 
-**Release 0.2.0:** Server [`package.json`](../package.json) and [`extension/manifest.json`](../extension/manifest.json) versions should be upgraded together when deploying export enhancements (documentation ZIP, catalog exports, data-table ZIP). See [Upgrading in README](../README.md#upgrading-020).
+**Release 0.2.2:** Server [`package.json`](../package.json) and [`extension/manifest.json`](../extension/manifest.json) versions should be upgraded together when deploying (GCH-shaped exports in **0.2.2**; documentation ZIP and catalog exports from **0.2.0**). See [Upgrading in README](../README.md#upgrading).
 
 ## Status Legend
 
@@ -137,6 +137,9 @@ When a displacement item ships in the web app, add a row below (or promote an ex
 | GC Helper — Phone Details | Phone inventory extract | Phones export + documentation ZIP registry `phones` | displaced | done |
 | GC Helper — Queues / Queues - Extra | Queue configuration extract | Queues export + documentation ZIP registry `queues` | displaced | done |
 | GC Helper — Skills and Languages | Skills + language routing | Skills export + documentation ZIP registry `skills` | displaced | done |
+| GC Helper — Directory Groups (members) | All-group member extract | `GET /api/genesys/exports/directory-group-members` + documentation ZIP | displaced | done |
+| GC Helper — Prompts-User | User prompt workbook columns | Exports **Prompts** nav + documentation ZIP `prompts-user` | displaced | done |
+| GC Helper — Prompts-System | System prompt workbook | Documentation ZIP `prompts-system` | displaced | done |
 | GC Helper / ACES | Users, roles, skills, phones, queues, groups, prompts (user) | Export tables + prompts ZIP | displaced / partial | done |
 | ACES menu 0 | Disconnect conversations | Bulk Disconnect | displaced | done |
 | GC Helper — QM (4 modules) | Evaluation/Survey details & results | TBD exports + async jobs | planned (Phase 2) | — |

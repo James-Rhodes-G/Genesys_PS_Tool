@@ -91,7 +91,8 @@ const renderAppSidebar = () => {
 ${navSubmenuItem("genesys-export-locations", "Locations")}
 ${navSubmenuItem("genesys-roles", "Roles")}
 ${navSubmenuItem("genesys-groups", "Groups")}
-${navSubmenuItem("genesys-group-members", "Group Users")}`
+${navSubmenuItem("genesys-group-members", "Group Users")}
+${navSubmenuItem("genesys-directory-group-members", "Group Members (All)")}`
       )}
 ${navExportSection(
         "people-routing",

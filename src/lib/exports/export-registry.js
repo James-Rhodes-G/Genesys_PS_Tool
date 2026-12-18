@@ -1,7 +1,16 @@
 import { PHONES_LIST_QUERY, USERS_CACHE_EXPAND } from "../genesys.js";
 import { PHONE_DETAILS_PREFERRED_COLUMNS } from "./phone-details-export.js";
 import { QUEUES_EXTRA_PREFERRED_COLUMNS } from "./queues-extra-export.js";
+import {
+  DIRECTORY_GROUP_MEMBER_PREFERRED_COLUMNS,
+  GROUPS_LIST_PATH,
+  USERS_LIST_PATH as DIRECTORY_GROUP_MEMBERS_USERS_LIST_PATH,
+} from "./directory-group-members-export.js";
 import { SKILLS_LANGUAGES_PREFERRED_COLUMNS } from "./skills-languages-export.js";
+import {
+  PROMPTS_SYSTEM_DETAIL_PREFERRED_COLUMNS,
+  PROMPTS_USER_DETAIL_PREFERRED_COLUMNS,
+} from "./prompts-detail-export.js";
 import { USER_AGENT_DETAILS_PREFERRED_COLUMNS } from "./user-agent-export.js";
 
 const SKILLS_EXPORT_USERS_LIST_PATH = `/api/v2/users?expand=${encodeURIComponent(USERS_CACHE_EXPAND)}&sortOrder=ascending&state=any`;
@@ -127,6 +136,18 @@ const CATALOG_EXPORTS = [
     uiNavId: "genesys-groups",
   },
   {
+    id: "directory-group-members",
+    label: "Directory Group Members",
+    gchModules: ["Directory Groups"],
+    category: "directory",
+    groupsListPath: GROUPS_LIST_PATH,
+    usersListPath: DIRECTORY_GROUP_MEMBERS_USERS_LIST_PATH,
+    preferredColumns: DIRECTORY_GROUP_MEMBER_PREFERRED_COLUMNS,
+    rowShape: "directory-group-members",
+    batchDefault: true,
+    uiNavId: "genesys-directory-group-members",
+  },
+  {
     id: "phones",
     label: "Phones (Phone Details)",
     gchModules: ["Phone Details"],
@@ -136,6 +157,26 @@ const CATALOG_EXPORTS = [
     rowShape: "phone-details",
     batchDefault: true,
     uiNavId: "genesys-phones",
+  },
+  {
+    id: "prompts-user",
+    label: "Prompts (User)",
+    gchModules: ["Prompts-User"],
+    category: "architect",
+    listPath: "/api/v2/architect/prompts?sortBy=name&sortOrder=asc",
+    preferredColumns: PROMPTS_USER_DETAIL_PREFERRED_COLUMNS,
+    rowShape: "prompts-user",
+    batchDefault: true,
+  },
+  {
+    id: "prompts-system",
+    label: "Prompts (System)",
+    gchModules: ["Prompts-System"],
+    category: "architect",
+    listPath: "/api/v2/architect/prompts?sortBy=name&sortOrder=asc",
+    preferredColumns: PROMPTS_SYSTEM_DETAIL_PREFERRED_COLUMNS,
+    rowShape: "prompts-system",
+    batchDefault: true,
   },
 ];
 

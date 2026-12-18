@@ -4,6 +4,7 @@ import {
   getGroups,
   getLocations,
   getPhones,
+  getPrompts,
   getQueues,
   getRoles,
   getSites,
@@ -16,7 +17,12 @@ import { flattenEntities } from "./flatten-row.js";
 import { getExportById } from "./export-registry.js";
 import { mapPhonesToDetailRows } from "./phone-details-export.js";
 import { mapQueuesToExtraRows } from "./queues-extra-export.js";
+import { buildDirectoryGroupMemberRows } from "./directory-group-members-export.js";
 import { buildSkillsLanguageDetailRows } from "./skills-languages-export.js";
+import {
+  mapPromptsToSystemDetailRows,
+  mapPromptsToUserDetailRows,
+} from "./prompts-detail-export.js";
 import { mapUsersToAgentDetailRows } from "./user-agent-export.js";
 import { paginateAllWithApiClient } from "./paginate-all.js";
 
@@ -28,6 +34,9 @@ const SHAPED_CATALOG_ROW_SHAPES = new Set([
   "phone-details",
   "queue-extra",
   "skills-languages",
+  "directory-group-members",
+  "prompts-user",
+  "prompts-system",
 ]);
 
 const isShapedCatalogExport = (exportDef) => SHAPED_CATALOG_ROW_SHAPES.has(exportDef?.rowShape);
@@ -47,6 +56,8 @@ const CREDENTIAL_FETCHERS = {
   skills: (credentials) => getSkills(credentials),
   groups: (credentials) => getGroups(credentials),
   phones: (credentials) => getPhones(credentials),
+  "prompts-user": (credentials) => getPrompts(credentials),
+  "prompts-system": (credentials) => getPrompts(credentials),
   users: (credentials) => paginateUsersExpanded(credentials),
 };
 
@@ -76,6 +87,12 @@ const entitiesToRows = (entities, exportDef) => {
   if (exportDef?.rowShape === "queue-extra") {
     return mapQueuesToExtraRows(entities);
   }
+  if (exportDef?.rowShape === "prompts-user") {
+    return mapPromptsToUserDetailRows(entities);
+  }
+  if (exportDef?.rowShape === "prompts-system") {
+    return mapPromptsToSystemDetailRows(entities);
+  }
   return flattenEntities(entities, BULK_CATALOG_WIDE_FLATTEN_OPTIONS);
 };
 
@@ -91,6 +108,16 @@ const buildCatalogExportRows = async (exportId, { credentials, apiClient, itemCo
       apiClient,
       itemContext,
       listPath: def.listPath,
+      usersListPath: def.usersListPath,
+    });
+  }
+
+  if (def.rowShape === "directory-group-members") {
+    return buildDirectoryGroupMemberRows({
+      credentials,
+      apiClient,
+      itemContext,
+      groupsListPath: def.groupsListPath,
       usersListPath: def.usersListPath,
     });
   }
