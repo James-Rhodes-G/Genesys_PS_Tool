@@ -141,8 +141,8 @@ Source: `GC_API_Helper.py` `list_of_modules` (October 2026 build).
 | Module | Status | Phase | PS Tool target / notes |
 | --- | --- | --- | --- |
 | Agent Contacts | `planned` | 1 | Exports — user contact fields |
-| Agent Details | `partial` | 1 | Users export (fewer columns than GCH) |
-| Agent Details Plus | `planned` | 1 | Exports — extended user/agent columns |
+| Agent Details | `displaced` | — | Users export + documentation ZIP registry `users` |
+| Agent Details Plus | `displaced` | — | Same as Agent Details (`user-agent-export` mapper) |
 | Agent Licenses | `planned` | 1 | Exports — license columns |
 | Agent Roles | `displaced` | — | User Roles export |
 | Agent Roles-Div | `planned` | 1 | Exports — division-scoped role detail |
@@ -182,18 +182,18 @@ Source: `GC_API_Helper.py` `list_of_modules` (October 2026 build).
 | Outbound Routes | `planned` | 1 | Outbound exports group |
 | Outbound Rule Sets | `planned` | 1 | Outbound exports group |
 | Outbound Settings | `planned` | 1 | Outbound exports group |
-| Phone Details | `partial` | 1 | Phone export (column enrichment `planned`) |
+| Phone Details | `displaced` | — | Phones export + documentation ZIP registry `phones` (GCH-aligned columns) |
 | Presence Status | `planned` | 1 | Exports — presence definitions |
 | Prompts-System | `planned` | 1 | Prompts export (today user-only) |
 | Prompts-User | `partial` | — | User prompts displaced; column parity vs GCH `planned` |
-| Queues | `displaced` | — | Queues export |
-| Queues - Extra | `planned` | 1 | Exports — extended queue columns |
+| Queues | `displaced` | — | Queues export (includes Queues - Extra shaped CSV) |
+| Queues - Extra | `displaced` | — | Queues export + documentation ZIP registry `queues` (`queue-extra` mapper) |
 | Record Policies | `planned` | 1 | Exports — recording policies |
 | Schedule Details | `planned` | 1 | Exports — schedules (Load Schedules is import-only today) |
 | Schedule Groups | `planned` | 1 | Exports |
 | Sites | `displaced` | — | Dedicated Sites export + registry |
 | Skill Groups | `planned` | 1 | Exports |
-| Skills and Languages | `partial` | 1 | Skills export; language routing detail `planned` |
+| Skills and Languages | `displaced` | — | Skills export + documentation ZIP `skills` (catalog + user routing/language rollups) |
 | Survey Details | `planned` | 2 | QM — survey form design export |
 | Survey Results | `planned` | 2 | QM — CDA + checkpoint/resume job |
 | System Roles | `planned` | 1 | Exports — built-in + system roles |
@@ -207,9 +207,9 @@ Source: `GC_API_Helper.py` `list_of_modules` (October 2026 build).
 
 | Status | Count (of 62) |
 | --- | ---: |
-| `displaced` | 5 |
-| `partial` | 9 |
-| `planned` | 48 |
+| `displaced` | 17 |
+| `partial` | 4 |
+| `planned` | 41 |
 
 Phase 2 owns 4 modules (Evaluation/Survey Details/Results). As Phase 1 ships, update counts and migration-matrix displacement rows.
 

@@ -134,6 +134,9 @@ When a displacement item ships in the web app, add a row below (or promote an ex
 | GC Helper — Data Tables | Data table content export | `/api/genesys/datatables/export-package` | displaced | done |
 | GC Helper — Organization Limits | Org limits report | Dashboard + `/api/genesys/organizations/limits` | displaced | done |
 | GC Helper — Agent Details / Plus | User directory extract | Users export + documentation ZIP registry `users` | displaced | done |
+| GC Helper — Phone Details | Phone inventory extract | Phones export + documentation ZIP registry `phones` | displaced | done |
+| GC Helper — Queues / Queues - Extra | Queue configuration extract | Queues export + documentation ZIP registry `queues` | displaced | done |
+| GC Helper — Skills and Languages | Skills + language routing | Skills export + documentation ZIP registry `skills` | displaced | done |
 | GC Helper / ACES | Users, roles, skills, phones, queues, groups, prompts (user) | Export tables + prompts ZIP | displaced / partial | done |
 | ACES menu 0 | Disconnect conversations | Bulk Disconnect | displaced | done |
 | GC Helper — QM (4 modules) | Evaluation/Survey details & results | TBD exports + async jobs | planned (Phase 2) | — |
