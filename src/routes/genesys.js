@@ -327,6 +327,26 @@ const createGenesysRouter = () => {
     });
   });
 
+  router.get("/api/genesys/exports/directory-group-members", async (req, res) => {
+    const credentials = requireCredentials(req, res);
+    if (!credentials) {
+      return;
+    }
+
+    try {
+      const result = await fetchCatalogRows("directory-group-members", credentials);
+      res.status(200).json({
+        rows: result.rows,
+        rowCount: result.rowCount,
+      });
+    } catch (error) {
+      res.status(error.status || 502).json({
+        error: error.message || "Directory group members export failed.",
+        details: error.details || null,
+      });
+    }
+  });
+
   router.post("/api/genesys/exports/batch-package", async (req, res) => {
     const credentials = requireCredentials(req, res);
     if (!credentials) {

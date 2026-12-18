@@ -66,6 +66,12 @@ import {
   mapSkillsToLanguageDetailRows,
 } from "./skills-languages-export-ui.js";
 import {
+  GROUP_MEMBER_EXPORT_DEFAULT_COLUMNS,
+  buildGroupMembersExportBaseColumns,
+  mapDirectoryGroupMemberRow,
+  buildRowsFromUsersAndGroups,
+} from "./group-members-export-ui.js";
+import {
   connect,
   connectFromVault,
   assignRoutingSkillsToUsersViaJob,
@@ -242,6 +248,11 @@ import {
   renderPromptMediaUriCell,
   resolvePromptExportRows,
 } from "./prompts-export.js";
+import {
+  filterUserPrompts,
+  mapUserPromptsToDetailRows,
+  PROMPTS_USER_EXPORT_DEFAULT_COLUMNS,
+} from "./prompts-user-export-ui.js";
 import { wireExportTableResize } from "./export-table-layout.js";
 import { getSelectedBotFlow, mapBotFlowOptions, validatePublishedBotFlow } from "./bot-flow-utils.js";
 import { createPasswordResetWorkflow } from "./bulk-password-reset.js";
@@ -1022,24 +1033,50 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
       };
     };
 
+    const renderShapedPromptMediaUris = (row) => {
+      const uris = String(row?.mediaUris || "")
+        .split(" | ")
+        .map((value) => value.trim())
+        .filter(Boolean);
+
+      return uris
+        .map((uri) => {
+          let href = "";
+          try {
+            const parsed = new URL(uri);
+            if (parsed.protocol === "https:") {
+              href = escapeHtml(parsed.toString());
+            }
+          } catch {
+            href = "";
+          }
+          if (!href) {
+            return escapeHtml(uri);
+          }
+          return `<a href="${href}" target="_blank" rel="noreferrer noopener">Listen</a>`;
+        })
+        .join("<br>");
+    };
+
     const createPromptsExportMeta = (resultId, rows, title, status) => {
+      const userPrompts = filterUserPrompts(rows);
+      const shapedRows = mapUserPromptsToDetailRows(userPrompts);
       const exportMeta = createSimpleExportMeta(
         resultId,
-        rows,
+        shapedRows,
         title,
         status,
         "prompts",
-        ["name", "description", "resources[].id", "resources[].uploadStatus", "resources[].ttsString", "resources[].mediaUri"]
+        PROMPTS_USER_EXPORT_DEFAULT_COLUMNS
       );
 
-      const mediaUriColumn = exportMeta.availableColumns.find(
-        (column) => column.key === "resources[].mediaUri"
-      );
+      const mediaUriColumn = exportMeta.availableColumns.find((column) => column.key === "mediaUris");
       if (mediaUriColumn) {
-        mediaUriColumn.renderCell = renderPromptMediaUriCell;
-        mediaUriColumn.toCsv = promptMediaUriToCsv;
+        mediaUriColumn.renderCell = renderShapedPromptMediaUris;
+        mediaUriColumn.toCsv = (row) => row?.mediaUris || "";
       }
 
+      exportMeta.promptSourceRows = userPrompts;
       exportMeta.includeRecordingsOnExport = false;
       return exportMeta;
     };
@@ -1116,8 +1153,19 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
       };
     };
 
-    const createGroupMembersExportMeta = (resultId, rows, title, status) =>
-      createSimpleExportMeta(resultId, rows, title, status, "group_members", ["id", "selfUri"]);
+    const createGroupMembersExportMeta = (resultId, rows, title, status) => ({
+      resultId,
+      title,
+      status,
+      exportType: "group_members",
+      rows,
+      editMode: false,
+      availableColumns: buildGroupMembersExportBaseColumns(),
+      selectedColumnKeys: GROUP_MEMBER_EXPORT_DEFAULT_COLUMNS,
+    });
+
+    const createDirectoryGroupMembersExportMeta = (resultId, rows, title, status) =>
+      createGroupMembersExportMeta(resultId, rows, title, status);
 
     const persistExportToSession = async (resultId, exportMeta) => {
       if (!exportMeta || !Array.isArray(exportMeta.rows) || !getOrganizationId() || !isConnected()) {
@@ -1418,10 +1466,12 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
         return;
       }
 
+      const promptRows = exportMeta.promptSourceRows || rows;
+
       try {
         const summary = await downloadPromptRecordingsZip({
           credentials,
-          rows,
+          rows: promptRows,
           zipBasename: buildExportBasename("prompts_recordings"),
         });
         logPromptExportAudit({
@@ -1453,6 +1503,7 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
     const skillsBtn = document.getElementById("genesys-skills");
     const groupsBtn = document.getElementById("genesys-groups");
     const groupMembersBtn = document.getElementById("genesys-group-members");
+    const directoryGroupMembersBtn = document.getElementById("genesys-directory-group-members");
     const promptsBtn = document.getElementById("genesys-prompts");
     const datatableExportBtn = document.getElementById("genesys-datatable-export");
     const exportAllBtn = document.getElementById("genesys-export-all");
@@ -1552,6 +1603,7 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
           skillsBtn,
           groupsBtn,
           groupMembersBtn,
+          directoryGroupMembersBtn,
           promptsBtn,
           datatableExportBtn,
           exportAllBtn,
@@ -3488,15 +3540,22 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
           }
 
           if (exportKind === "group-members") {
-            const members = await getGroupMembers({ ...credentials, groupId: selectedId });
+            const [members, groups] = await Promise.all([
+              getGroupMembers({ ...credentials, groupId: selectedId }),
+              loadCachedGroupsForSession(credentials),
+            ]);
+            const group =
+              (groups || []).find((entry) => entry.id === selectedId) ||
+              { id: selectedId, name: selectedItem?.label || selectedId };
+            const rows = (members || []).map((member) => mapDirectoryGroupMemberRow(group, member));
             const title = `Export: Group Members - ${selectedItem?.label || selectedId}`;
-            const status = `Loaded ${members.length} members`;
+            const status = `Loaded ${rows.length} members`;
             finishExportResult(
               resultId,
               title,
               status,
               "",
-              createGroupMembersExportMeta(resultId, members, title, status)
+              createGroupMembersExportMeta(resultId, rows, title, status)
             );
           }
         };
@@ -3826,6 +3885,23 @@ const renderExportSectionWithActions = (title, status, contentHtml) =>
           "groups",
           ["name", "id", "memberCount", "type", "visibility", "callsEnabled", "rolesEnabled"]
         ),
+    });
+
+    wireExportButton(directoryGroupMembersBtn, {
+      title: "Export: Directory Group Members (All)",
+      loadingStatus: "Loading group members from user cache...",
+      loadingMessage:
+        'Using session users (with groups) and cached groups — sync users first if membership looks stale...',
+      countLabel: "member rows",
+      failureMessage: "Directory group members export failed",
+      loader: async (credentials) => {
+        const [{ users }, groups] = await Promise.all([
+          loadSessionUsers(credentials),
+          loadCachedGroupsForSession(credentials),
+        ]);
+        return buildRowsFromUsersAndGroups(users, groups);
+      },
+      createExportMeta: createDirectoryGroupMembersExportMeta,
     });
 
     wireExportButton(promptsBtn, {

@@ -197,6 +197,10 @@ const resolvePromptExportRows = async ({ exportMeta, fetchAllExportRows }) => {
     }
   }
 
+  if (Array.isArray(exportMeta?.promptSourceRows) && exportMeta.promptSourceRows.length > 0) {
+    return exportMeta.promptSourceRows;
+  }
+
   return rows;
 };
 

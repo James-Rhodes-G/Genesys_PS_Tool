@@ -499,6 +499,16 @@ const getTeams = async ({ region, token }) => {
 const fetchExportRegistry = async () =>
   requestGenesysJson("/api/genesys/exports/registry", { method: "GET" }, "Export registry request failed");
 
+const getDirectoryGroupMembersExport = async () => {
+  const payload = await requestGenesysJson(
+    "/api/genesys/exports/directory-group-members",
+    { method: "GET" },
+    "Directory group members export failed"
+  );
+
+  return payload.rows || [];
+};
+
 const downloadExportBatchPackage = async ({ region, token, exportIds }) => {
   const response = await fetch(
     "/api/genesys/exports/batch-package",
@@ -1684,6 +1694,7 @@ export {
   getLocations,
   getTeams,
   fetchExportRegistry,
+  getDirectoryGroupMembersExport,
   downloadExportBatchPackage,
   getIntentHealth,
   getPasswordPolicy,

@@ -2,7 +2,7 @@
 
 This document is the product contract for replacing **ACES** (Advanced Cloud Expert Script) and **GC_API_Helper** with the **Genesys PS Tool** web app wherever feasible. It complements the extension migration matrix in [`migration-matrix.md`](migration-matrix.md).
 
-**Shipped in PS Tool 0.2.0 (Phase 0):** export registry, catalog exports in the web UI, documentation ZIP (`exportAll`), and job types `catalog-export` / `export-batch`. Upgrade server and extension together — see [Upgrading in README](../README.md#upgrading-020).
+**Shipped in PS Tool 0.2.x (Phase 0–1):** export registry, documentation ZIP (`exportAll`), job types `catalog-export` / `export-batch`, and GCH-shaped mappers (phone details, queues + extra, skills and languages, directory group members, prompts user/system) in **0.2.2**. Upgrade server and extension together — see [Upgrading in README](../README.md#upgrading).
 
 **Reference sources (external to this repo):**
 
@@ -159,7 +159,7 @@ Source: `GC_API_Helper.py` `list_of_modules` (October 2026 build).
 | Data Tables | `displaced` | — | Data Table Export ZIP |
 | DID Pools | `planned` | 1 | Exports — telephony |
 | DIDs | `planned` | 1 | Exports — telephony |
-| Directory Groups | `partial` | 1 | Groups export (GCH “Directory Groups Members” is wider — `planned`) |
+| Directory Groups | `displaced` | — | Groups catalog + **Directory Group Members** (all groups) export |
 | Divisions | `displaced` | — | Exports nav + registry + batch ZIP |
 | Email Details | `planned` | 1 | Exports — email routes/domains |
 | Emergency Groups | `planned` | 1 | Exports — telephony |
@@ -184,8 +184,8 @@ Source: `GC_API_Helper.py` `list_of_modules` (October 2026 build).
 | Outbound Settings | `planned` | 1 | Outbound exports group |
 | Phone Details | `displaced` | — | Phones export + documentation ZIP registry `phones` (GCH-aligned columns) |
 | Presence Status | `planned` | 1 | Exports — presence definitions |
-| Prompts-System | `planned` | 1 | Prompts export (today user-only) |
-| Prompts-User | `partial` | — | User prompts displaced; column parity vs GCH `planned` |
+| Prompts-System | `displaced` | — | Documentation ZIP registry `prompts-system` (shaped one-row-per-prompt CSV) |
+| Prompts-User | `displaced` | — | Exports nav (user prompts) + documentation ZIP registry `prompts-user` |
 | Queues | `displaced` | — | Queues export (includes Queues - Extra shaped CSV) |
 | Queues - Extra | `displaced` | — | Queues export + documentation ZIP registry `queues` (`queue-extra` mapper) |
 | Record Policies | `planned` | 1 | Exports — recording policies |
@@ -207,9 +207,9 @@ Source: `GC_API_Helper.py` `list_of_modules` (October 2026 build).
 
 | Status | Count (of 62) |
 | --- | ---: |
-| `displaced` | 17 |
-| `partial` | 4 |
-| `planned` | 41 |
+| `displaced` | 20 |
+| `partial` | 2 |
+| `planned` | 40 |
 
 Phase 2 owns 4 modules (Evaluation/Survey Details/Results). As Phase 1 ships, update counts and migration-matrix displacement rows.
 
